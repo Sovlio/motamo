@@ -2,7 +2,7 @@
 
 Audio and video to text, on your own Windows computer. No account, no upload, no subscription.
 
-**[Download the free version](https://github.com/Svl550/motamo/releases/latest/download/Motamo-Setup.exe)** · [Website](https://svl550.github.io/motamo/) · [Page en français](https://svl550.github.io/motamo/fr/)
+**[Download the free version](https://github.com/Sovlio/motamo/releases/latest/download/Motamo-Setup.exe)** · [Website](https://sovlio.github.io/motamo/) · [Page en français](https://sovlio.github.io/motamo/fr/)
 
 ![Motamo showing a lecture turned into text](images/en-text.png)
 
