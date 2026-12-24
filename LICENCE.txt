@@ -1,0 +1,19 @@
+Motamo, (c) 2026 Hesfj. All rights reserved. / Tous droits réservés.
+
+ENGLISH
+1. Free version. You can make 3 transcriptions of up to 10 minutes each at no cost.
+2. Licence. A key bought from Hesfj unlocks version 1 with no time limit, for one person, on their own computers. You pay once.
+3. You may not resell, share or publish your key, or redistribute a modified version of Motamo.
+4. Your recordings and texts belong to you. Only transcribe recordings you are allowed to use, and respect the privacy of the people who speak in them.
+5. Automatic transcription can be wrong. Check names, numbers and quotes before you rely on them.
+6. Motamo is provided as is. Your rights as a consumer under the law are not affected.
+7. Third-party software keeps its own licence: see THIRD-PARTY.txt.
+
+FRANÇAIS
+1. Version gratuite. Tu peux faire 3 transcriptions de 10 minutes au maximum, sans payer.
+2. Licence. Une clé achetée auprès de Hesfj débloque la version 1 sans limite de durée, pour une personne, sur ses propres ordinateurs. Tu paies une seule fois.
+3. Tu ne peux pas revendre, partager ou publier ta clé, ni redistribuer une version modifiée de Motamo.
+4. Tes enregistrements et tes textes t'appartiennent. Transcris seulement ce que tu as le droit d'utiliser, et respecte la vie privée des personnes enregistrées.
+5. Une transcription automatique peut contenir des erreurs. Vérifie les noms, les chiffres et les citations.
+6. Motamo est fourni en l'état. Tes droits de consommateur prévus par la loi restent entiers.
+7. Les logiciels tiers gardent leur propre licence : voir THIRD-PARTY.txt.
