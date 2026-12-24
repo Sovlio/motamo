@@ -1,0 +1,60 @@
+name: Publish the installer
+
+on:
+  push:
+    branches: [main]
+    paths: ["installateur/motamo-app.zip"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the app
+        run: mkdir app && cd app && 7z x ../installateur/motamo-app.zip > /dev/null && npm install --no-audit --no-fund
+      - name: Add the speech engine
+        run: |
+          mkdir -p app/bin tmp && cd tmp
+          get() { curl -sfL --retry 3 -o "$2" "$1"; }
+          get https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip whisper.zip
+          echo "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b  whisper.zip" | sha256sum -c
+          get https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
+          get https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/checksums.sha256 sums
+          grep "ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip" sums | sha256sum -c
+          get https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin ../app/bin/vad.bin
+          echo "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf  ../app/bin/vad.bin" | sha256sum -c
+          7z x whisper.zip -owhisper > /dev/null && 7z x ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip -offmpeg > /dev/null
+          cp whisper/Release/{whisper-cli.exe,parakeet-cli.exe,whisper.dll,parakeet.dll,ggml*.dll} ../app/bin/
+          cp ffmpeg/*/bin/{ffmpeg.exe,ffprobe.exe,*.dll} ../app/bin/
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1,vcomp140}.dll ../app/bin/
+      - name: Test the speech engine
+        run: |
+          curl -sfL --retry 3 -o tmp/model.bin https://huggingface.co/ggml-org/parakeet-GGUF/resolve/main/ggml-parakeet-tdt-0.6b-v3-q4_k.bin
+          curl -sfL --retry 3 -o tmp/jfk.wav https://github.com/ggml-org/whisper.cpp/raw/master/samples/jfk.wav
+          app/bin/ffmpeg.exe -v error -i tmp/jfk.wav -c:a libopus tmp/jfk.webm
+          app/bin/ffmpeg.exe -v error -i tmp/jfk.webm -ar 16000 -ac 1 -c:a pcm_s16le tmp/in.wav
+          app/bin/parakeet-cli.exe -m tmp/model.bin -f tmp/in.wav | grep -i "ask what you can do for your country"
+      - name: Test and build
+        run: cd app && npm test && npx electron-builder --win nsis --publish never
+      - name: Check that the app starts
+        shell: pwsh
+        run: |
+          $p = Start-Process "app/release/win-unpacked/Motamo.exe" "--remote-debugging-port=9377" -PassThru
+          Start-Sleep 12
+          $page = (Invoke-RestMethod http://127.0.0.1:9377/json) | Where-Object type -eq page
+          if ($page.title -ne "Motamo") { throw "The app does not start" }
+          Stop-Process -Id $p.Id
+      - name: Publish the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(node -p "require('./app/package.json').version")"
+          cd app/release && sha256sum Motamo-Setup.exe > SHA256.txt && cd ../..
+          gh release create "$version" app/release/Motamo-Setup.exe app/release/SHA256.txt --title "Motamo $version" --notes-file installateur/NOTES.md
